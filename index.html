@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Q-RUBIN</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#8668f0">
@@ -125,7 +125,7 @@ h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
 .sw:checked{background:var(--lav)}.sw:checked::after{left:22px}
 
 /* Modal PIN de Configuracion */
-#pinModal{
+#pinModal,#dlg{
   position:fixed;inset:0;display:grid;place-items:center;
   background:rgba(19,16,36,.55);backdrop-filter:blur(6px);z-index:25;padding:16px;
 }
@@ -140,18 +140,77 @@ h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
 #ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:30;font-weight:700}
 @media(max-width:650px){.hero{flex-direction:column;text-align:center}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Ajustes para celular ===== */
+html{-webkit-text-size-adjust:100%}
+body{min-height:100dvh;overflow-wrap:break-word;
+ padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{min-height:44px}
+.cfg-inputs input:not(.sw),.cfg-inputs select{min-height:44px}
+@media(hover:none){button:hover{transform:none}}
+.sw{width:54px;height:32px;flex:none}
+.sw::after{width:26px;height:26px}
+.sw:checked::after{left:24px}
+.chip{line-height:1.25;max-width:100%}
+h2{flex-wrap:wrap}
+.t .sh{display:none}
+.alarm-box{position:sticky;top:max(8px,env(safe-area-inset-top));z-index:20}
+#ts{width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35;border-radius:18px;bottom:calc(18px + env(safe-area-inset-bottom))}
+#pinModal,#dlg{overflow-y:auto}
+.lk{max-height:calc(100dvh - 32px);overflow-y:auto}
+@media(max-width:650px){
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .brand h1{font-size:20px}
+ .actions{width:100%}
+ .actions .chip{flex:1 0 100%;justify-content:center}
+ .actions button{flex:1;justify-content:center}
+ .card,.tile{padding:18px;border-radius:24px}
+ .hero h2{font-size:21px}
+ .big{font-size:42px}
+ .grid{grid-template-columns:1fr}
+ .cfg-row{flex-direction:column;align-items:stretch;gap:10px}
+ .cfg-inputs{flex-wrap:wrap;width:100%}
+ .cfg-inputs input[type=number]{flex:1;width:auto;min-width:64px}
+ .cfg-inputs input[type=text],.cfg-inputs select{flex:1;width:auto;min-width:0}
+ .cfg-inputs button{flex:1;justify-content:center}
+ .alarm-box{flex-wrap:wrap;padding:14px 16px;gap:10px 12px}
+ .alarm-ic{font-size:30px}
+ .alarm-box>div:nth-child(2){flex:1;min-width:0}
+ .alarm-box button{width:100%;margin-left:0;justify-content:center}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:15;margin:0;gap:4px;display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--cd);border-top:1px solid var(--ln);
+  padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+ .t{flex-direction:column;justify-content:center;gap:2px;min-height:56px;padding:6px 4px;font-size:12px;border-radius:16px;box-shadow:none;background:transparent;border-color:transparent}
+ .t .ic{font-size:22px;line-height:1}
+ .t .lg{display:none}.t .sh{display:inline}
+ #ts{bottom:calc(88px + env(safe-area-inset-bottom))}
+}
 </style></head><body>
 
 <!-- Modal PIN solo para Configuracion (6666) -->
 <div id="pinModal" hidden>
  <div class="lk" id="lkc">
   <div style="font-size:44px;margin-bottom:4px">🔐</div>
-  <h2 style="justify-content:center">Acceso a Configuración</h2>
-  <p class="mu sm">Ingresa la clave de 4 dígitos para ajustar alertas</p>
+  <h2 style="justify-content:center" id="pinTi">Acceso a Configuración</h2>
+  <p class="mu sm" id="pinMs">Ingresa la clave de 4 dígitos para ajustar alertas</p>
   <div id="dots"></div>
   <div id="pad"></div>
   <p id="perr" class="sm" style="margin-top:10px;min-height:20px;color:var(--ba);font-weight:700"></p>
   <button id="cancelPin" class="sm" style="margin-top:6px;box-shadow:none;background:var(--c2)">Cancelar</button>
+ </div>
+</div>
+
+<!-- Dialogo propio (reemplaza prompt y confirm) -->
+<div id="dlg" hidden>
+ <div class="lk" role="dialog" aria-modal="true" aria-labelledby="dlgTi">
+  <div style="font-size:40px;margin-bottom:4px" id="dlgIc">❓</div>
+  <h2 id="dlgTi" style="justify-content:center"></h2>
+  <p class="mu sm" id="dlgMs"></p>
+  <div style="display:flex;gap:10px;margin-top:18px">
+   <button id="dlgNo" style="flex:1;justify-content:center">Cancelar</button>
+   <button id="dlgOk" style="flex:1;justify-content:center;background:var(--lav);color:#fff;border-color:transparent">Aceptar</button>
+  </div>
  </div>
 </div>
 
@@ -173,7 +232,7 @@ h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
 </div>
 
 <!-- Banner dinámico de alarma -->
-<div class="alarm-box" id="alarmBox" hidden>
+<div class="alarm-box" id="alarmBox" role="alert" hidden>
  <div class="alarm-ic" id="alarmIc">🚨</div>
  <div>
   <div style="font-weight:800;font-size:18px" id="alarmTi">Atención con tu bebé</div>
@@ -183,9 +242,9 @@ h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
 </div>
 
 <div class="tabs" id="tabs">
- <button class="t on" data-t="home">🏠 Estado del Bebé</button>
- <button class="t" data-t="cfg">⚙️ Configuración 🔒</button>
- <button class="t" data-t="sim">🧸 Probar App</button>
+ <button class="t on" data-t="home"><span class="ic">🏠</span><span class="lg">Estado del Bebé</span><span class="sh">Estado</span></button>
+ <button class="t" data-t="cfg"><span class="ic">⚙️</span><span class="lg">Configuración 🔒</span><span class="sh">Ajustes 🔒</span></button>
+ <button class="t" data-t="sim"><span class="ic">🧸</span><span class="lg">Probar App</span><span class="sh">Probar</span></button>
 </div>
 
 <!-- INICIO -->
@@ -283,7 +342,7 @@ h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
   <h3>1. Perfil del Bebé</h3>
   <div class="cfg-row">
    <div><b>Nombre de tu bebé</b><p class="mu sm">Se muestra en los mensajes y avisos.</p></div>
-   <div class="cfg-inputs"><input type="text" id="inName" placeholder="Ej. Nicomuel"></div>
+   <div class="cfg-inputs"><input type="text" id="inName" placeholder="Ej. Nicomuel" maxlength="24" autocomplete="off" autocapitalize="words"></div>
   </div>
   <div>
    <b class="sm">Etapa de crecimiento (ajusta los rangos automáticamente):</b>
@@ -391,7 +450,7 @@ h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
  </div>
 </section>
 </main>
-<div id="ts"></div>
+<div id="ts" role="status" aria-live="polite"></div>
 
 <script>
 const $=id=>document.getElementById(id),R=document.documentElement,ht=$('ht');
@@ -415,7 +474,10 @@ let offSince=0,snoozeUntil=0,lastBeep=0,audioCtx=null;
 
 R.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
 const isLive=()=>last&&(Date.now()-last<3000);
-const toast=s=>{const t=$('ts');t.textContent=s;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,3800)};
+let tsT,pinMode='open',userDisc=false;
+const toast=s=>{const t=$('ts');t.textContent=s;t.style.opacity=1;clearTimeout(tsT);tsT=setTimeout(()=>t.style.opacity=0,Math.min(7000,2500+s.length*45))};
+/* En el celular el audio solo suena si antes hubo un toque en la pantalla */
+addEventListener('pointerdown',()=>{try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state!=='running')audioCtx.resume()}catch{}},{passive:true});
 const chip=(el,txt,l)=>{el.hidden=!txt;el.textContent=txt;el.className='chip '+(l>=0?['ok','wa','ba'][l]:'')};
 const fmtT=c=>CFG.unit==='F'?(c*9/5+32).toFixed(1):c.toFixed(1);
 
@@ -455,12 +517,18 @@ const dots=$('dots');dots.innerHTML='<i></i>'.repeat(4);
 $('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
 const paint=()=>[...dots.children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
 
-function openPinModal(){pinBuf='';paint();$('perr').textContent='';$('pinModal').hidden=false}
+function openPinModal(m='open'){
+ pinMode=m;pinBuf='';paint();$('perr').textContent='';
+ $('pinTi').textContent=m=='new'?'Nueva clave':'Acceso a Configuración';
+ $('pinMs').textContent=m=='new'?'Escribe 4 números para tu nueva clave':'Ingresa la clave de 4 dígitos para ajustar alertas';
+ $('pinModal').hidden=false;
+}
 function closePinModal(){$('pinModal').hidden=true;pinBuf=''}
 function key(k){
  pinBuf=k=='⌫'?pinBuf.slice(0,-1):(pinBuf+k).slice(0,4);paint();$('perr').textContent='';
  if(pinBuf.length==4)setTimeout(()=>{
-  if(pinBuf==CFG.pin){cfgUnlocked=true;closePinModal();showTab('cfg')}
+  if(pinMode=='new'){CFG.pin=pinBuf;saveCfg();closePinModal();toast('Nueva clave guardada')}
+  else if(pinBuf==CFG.pin){cfgUnlocked=true;closePinModal();showTab('cfg')}
   else{$('perr').textContent='Clave incorrecta';$('lkc').classList.remove('shake');void $('lkc').offsetWidth;$('lkc').classList.add('shake')}
   pinBuf='';paint();
  },140);
@@ -540,13 +608,16 @@ $('bal').onclick=()=>{CFG.sound=!CFG.sound;saveCfg();if(CFG.sound)playChime(fals
 $('testAl').onclick=()=>{playChime(true);toast('Probando sonido de alarma')};
 $('ackBtn').onclick=()=>{snoozeUntil=Date.now()+120000;$('alarmBox').hidden=true;toast('Alarma silenciada por 2 minutos')};
 
-$('chgPin').onclick=()=>{
- const p=prompt('Escribe la nueva clave de 4 números:');
- if(p&&/^\d{4}$/.test(p)){CFG.pin=p;saveCfg();toast('Nueva clave guardada')}
- else if(p!==null)toast('La clave debe tener exactamente 4 números');
-};
-$('resetCfg').onclick=()=>{
- if(confirm('¿Restaurar toda la configuración a los valores iniciales?')){
+/* Dialogo propio: prompt() y confirm() se ven mal o fallan en apps instaladas */
+function ask(ic,ti,ms,okTxt){return new Promise(r=>{
+ $('dlgIc').textContent=ic;$('dlgTi').textContent=ti;$('dlgMs').textContent=ms;$('dlgOk').textContent=okTxt;
+ $('dlg').hidden=false;
+ const end=v=>{$('dlg').hidden=true;$('dlgOk').onclick=$('dlgNo').onclick=null;r(v)};
+ $('dlgOk').onclick=()=>end(true);$('dlgNo').onclick=()=>end(false);
+})}
+$('chgPin').onclick=()=>openPinModal('new');
+$('resetCfg').onclick=async()=>{
+ if(await ask('♻️','Restaurar configuración','Se borrarán tus ajustes y la clave volverá a ser la inicial.','Restaurar')){
   CFG={...DEF_CFG};saveCfg();toast('Configuración restaurada');
  }
 };
@@ -706,17 +777,20 @@ function onBLEData(e){
  }
 }
 function onBLEDisconnect(){
+ const lost=!!bleDev&&!userDisc;userDisc=false;
  bleDev=null;bleChar=null;bleBuf='';
  releaseAwake();
  $('bb').textContent='📶 Bluetooth';$('bb').classList.remove('on');
  toast('Calcetín desconectado.');
+ if(lost){playChime(true);toast('Se perdió la conexión con el calcetín. Acércalo al celular y vuelve a conectar.')}
 }
 function desconectarBLE(){
+ userDisc=true;
  if(bleDev&&bleDev.gatt.connected)bleDev.gatt.disconnect();
  onBLEDisconnect();
 }
 async function conectarBLE(){
- if(!navigator.bluetooth)return toast('Abre esta página en Chrome o Edge para conectar por Bluetooth.');
+ if(!navigator.bluetooth)return toast('El Bluetooth necesita Chrome en Android y una página con HTTPS.');
  try{
   bleDev=await navigator.bluetooth.requestDevice({
    filters:[{name:'Q-RUBIN'},{services:[BLE_SRV]}],
