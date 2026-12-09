@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-RUBIN</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8668f0">
+<style>
+:root{
+  --bg:#fdf8f4;--bg2:#f6ebe2;--cd:#ffffff;--c2:#f7efe9;
+  --tx:#2d253d;--mu:#7b708f;--ln:#2d253d12;
+  --sh:0 14px 34px -14px rgba(138,98,74,.18);
+  --bpm:#ef5b79;--spo:#2b8a9e;--tmp:#ea8c28;--mov:#20a686;--hum:#3b9ae1;--lav:#8668f0;
+  --ok:#1fa17f;--wa:#e0861b;--ba:#e54848;
+}
+:root[data-theme=dark]{
+  --bg:#131024;--bg2:#1d1836;--cd:#1e1a36;--c2:#29234a;
+  --tx:#f7f2ec;--mu:#a69ec9;--ln:#ffffff14;
+  --sh:0 14px 34px -14px rgba(0,0,0,.5);
+  --bpm:#ff7a93;--spo:#63d2e8;--tmp:#ffbe63;--mov:#6ee7c4;--hum:#73beff;--lav:#b49eff;
+  --ok:#6ee7c4;--wa:#ffbe63;--ba:#ff7373;
+}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{
+  background:radial-gradient(900px 500px at 85% -5%,var(--bg2),transparent 70%),var(--bg);
+  color:var(--tx);
+  font:16px/1.45 ui-rounded,"Nunito","Quicksand","Varela Round",system-ui,-apple-system,sans-serif;
+  padding:18px;max-width:960px;margin:auto;min-height:100vh;
+}
+button,input,select{font:inherit;color:var(--tx)}
+button{
+  background:var(--cd);border:1px solid var(--ln);border-radius:16px;
+  padding:9px 15px;cursor:pointer;box-shadow:var(--sh);
+  transition:transform .15s,background .2s,box-shadow .2s;
+  display:inline-flex;align-items:center;gap:7px;font-weight:700;
+}
+button:hover{transform:translateY(-2px)}
+button:active{transform:translateY(0)}
+button:focus-visible{outline:3px solid var(--lav);outline-offset:2px}
+.mu{color:var(--mu)}.sm{font-size:13px}
+
+/* Barra superior */
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.brand{display:flex;align-items:center;gap:12px;flex:1;min-width:220px}
+.logo{width:48px;height:48px;border-radius:18px;background:linear-gradient(135deg,#ffd6df,#ffe8cc);display:grid;place-items:center;font-size:26px;box-shadow:var(--sh)}
+.brand h1{font-size:22px;line-height:1.15;font-weight:800}
+.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn-bt.on{background:var(--hum);color:#fff;border-color:transparent}
+.btn-al.muted{opacity:.65}
+
+/* Navegacion */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.t{border-radius:99px;padding:9px 18px;font-size:15px}
+.t.on{background:var(--tx);color:var(--bg);border-color:transparent}
+
+/* Tarjetas */
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:28px;padding:22px;box-shadow:var(--sh);min-width:0}
+h2{font-size:19px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h3{font-size:15px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--lav);margin:18px 0 8px}
+
+/* Banner de Alarma */
+.alarm-box{
+  display:flex;align-items:center;gap:16px;padding:18px 22px;border-radius:24px;margin-bottom:18px;
+  background:linear-gradient(135deg,#ff4d4d,#e03131);color:#fff;
+  box-shadow:0 14px 30px -8px rgba(229,72,72,.55);
+  animation:pulseAlert 1.4s infinite;
+}
+.alarm-box.warn{background:linear-gradient(135deg,#f59f00,#e67700);box-shadow:0 14px 30px -8px rgba(230,119,0,.45)}
+@keyframes pulseAlert{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
+.alarm-ic{font-size:36px;flex:none}
+.alarm-box button{background:#fff;color:#222;border:0;box-shadow:none;margin-left:auto;flex:none}
+
+/* Tarjeta principal Hero */
+.hero{
+  display:flex;gap:20px;align-items:center;margin-bottom:18px;
+  background:linear-gradient(125deg,color-mix(in srgb,var(--lv,var(--mu)) 18%,var(--cd)),var(--cd) 72%);
+  border:2px solid color-mix(in srgb,var(--lv,var(--ln)) 30%,transparent);
+}
+.hero-avatar{
+  width:82px;height:82px;border-radius:26px;flex:none;
+  background:color-mix(in srgb,var(--lv,var(--mu)) 16%,var(--cd));
+  display:grid;place-items:center;font-size:48px;
+}
+.hero h2{font-size:25px;margin-bottom:4px}
+
+/* Cuadricula adaptativa de signos vitales */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;padding:22px}
+.tile-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.tile-title{font-size:17px;font-weight:800}
+.tile-ic{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;font-size:24px}
+.big{font-size:48px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.big small{font-size:15px;font-weight:700;color:var(--mu)}
+.chip{--c:var(--mu);display:inline-flex;align-items:center;gap:5px;padding:5px 13px;border-radius:99px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c)}
+.chip.ok{--c:var(--ok)}.chip.wa{--c:var(--wa)}.chip.ba{--c:var(--ba)}
+
+.hrt{width:26px;fill:var(--bpm)}
+@keyframes bt{0%,100%{transform:scale(1)}18%{transform:scale(1.32)}38%{transform:scale(1)}}
+
+/* Medidores visuales simples */
+.gg{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#74c0fc,var(--ok) 35%,var(--ok) 68%,var(--wa) 82%,var(--ba));margin:10px 0 12px}
+.gg i{position:absolute;top:-5px;width:8px;height:20px;border-radius:6px;background:var(--tx);box-shadow:0 0 0 3px var(--cd);transform:translateX(-50%);transition:left .45s}
+.bar{height:10px;border-radius:99px;background:var(--c2);overflow:hidden;margin:10px 0 12px}
+.bar i{display:block;height:100%;width:0;background:var(--mov);border-radius:99px;transition:width .35s}
+.ring-wrap{display:flex;align-items:center;gap:16px;margin:4px 0 10px}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;background:conic-gradient(var(--hum) calc(var(--p)*1%),var(--c2) 0);display:grid;place-items:center;flex:none}
+.ring span{width:56px;height:56px;border-radius:50%;background:var(--cd);display:grid;place-items:center;font-weight:800;font-size:17px}
+
+.v>.card{margin-bottom:16px}
+.sel{outline:3px solid var(--lav)}
+
+/* Ajustes */
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.preset{padding:8px 14px;border-radius:99px;font-size:13px;background:var(--c2);box-shadow:none;border:2px solid transparent}
+.preset.active{border-color:var(--lav);background:color-mix(in srgb,var(--lav) 14%,var(--cd))}
+.cfg-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid var(--ln)}
+.cfg-row:last-child{border-bottom:0}
+.cfg-inputs{display:flex;align-items:center;gap:8px}
+.cfg-inputs input[type=number],.cfg-inputs input[type=text],.cfg-inputs select{
+  padding:8px 12px;border-radius:14px;border:1px solid var(--ln);background:var(--c2);font-weight:800;
+}
+.cfg-inputs input[type=number]{width:78px;text-align:center}
+.cfg-inputs input[type=text]{width:170px}
+.sw{width:46px;height:26px;appearance:none;background:var(--c2);border-radius:99px;position:relative;cursor:pointer;border:1px solid var(--ln);transition:.2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:.2s}
+.sw:checked{background:var(--lav)}.sw:checked::after{left:22px}
+
+/* Modal PIN de Configuracion */
+#pinModal{
+  position:fixed;inset:0;display:grid;place-items:center;
+  background:rgba(19,16,36,.55);backdrop-filter:blur(6px);z-index:25;padding:16px;
+}
+.lk{width:min(330px,100%);text-align:center;background:var(--cd);padding:26px 22px;border-radius:30px;box-shadow:var(--sh);border:1px solid var(--ln)}
+#dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+#dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--mu);transition:.15s}
+#dots i.f{background:var(--lav);border-color:var(--lav);transform:scale(1.15)}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#pad button{padding:13px;font-size:20px;font-weight:800;justify-content:center;border-radius:18px}
+.shake{animation:sk .35s}@keyframes sk{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+
+#ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;z-index:30;font-weight:700}
+@media(max-width:650px){.hero{flex-direction:column;text-align:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<!-- Modal PIN solo para Configuracion (6666) -->
+<div id="pinModal" hidden>
+ <div class="lk" id="lkc">
+  <div style="font-size:44px;margin-bottom:4px">🔐</div>
+  <h2 style="justify-content:center">Acceso a Configuración</h2>
+  <p class="mu sm">Ingresa la clave de 4 dígitos para ajustar alertas</p>
+  <div id="dots"></div>
+  <div id="pad"></div>
+  <p id="perr" class="sm" style="margin-top:10px;min-height:20px;color:var(--ba);font-weight:700"></p>
+  <button id="cancelPin" class="sm" style="margin-top:6px;box-shadow:none;background:var(--c2)">Cancelar</button>
+ </div>
+</div>
+
+<main id="app">
+<div class="top">
+ <div class="brand">
+  <div class="logo">🧦</div>
+  <div>
+   <h1>Cuidando a <span id="nmv">tu bebé</span></h1>
+   <span class="mu sm" id="sub">Listo para conectar el calcetín</span>
+  </div>
+ </div>
+ <div class="actions">
+  <span class="chip" id="sn">Desconectado</span>
+  <button id="bal" class="btn-al" title="Activar o silenciar sonido de alertas">🔔 Sonido ON</button>
+  <button id="bb" class="btn-bt">📶 Bluetooth</button>
+  <button id="th" title="Modo noche">🌙</button>
+ </div>
+</div>
+
+<!-- Banner dinámico de alarma -->
+<div class="alarm-box" id="alarmBox" hidden>
+ <div class="alarm-ic" id="alarmIc">🚨</div>
+ <div>
+  <div style="font-weight:800;font-size:18px" id="alarmTi">Atención con tu bebé</div>
+  <div class="sm" style="opacity:.95" id="alarmMs">Revisa el calcetín</div>
+ </div>
+ <button id="ackBtn">Entendido (Silenciar 2 min)</button>
+</div>
+
+<div class="tabs" id="tabs">
+ <button class="t on" data-t="home">🏠 Estado del Bebé</button>
+ <button class="t" data-t="cfg">⚙️ Configuración 🔒</button>
+ <button class="t" data-t="sim">🧸 Probar App</button>
+</div>
+
+<!-- INICIO -->
+<section class="v" id="v-home">
+ <div class="card hero" id="hero">
+  <div class="hero-avatar" id="se">👶</div>
+  <div>
+   <h2 id="stt">Esperando al calcetín…</h2>
+   <p class="mu" id="stm">Enciende el calcetín y pulsa Bluetooth arriba para empezar.</p>
+  </div>
+ </div>
+
+ <div class="grid">
+  <!-- Corazon -->
+  <div class="card tile">
+   <div class="tile-top">
+    <span class="tile-title">Corazón</span>
+    <div class="tile-ic" style="background:color-mix(in srgb,var(--bpm) 15%,transparent)">
+     <svg class="hrt" id="ht" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    </div>
+   </div>
+   <div>
+    <div class="big" style="color:var(--bpm)"><span id="bv">--</span> <small>latidos/min</small></div>
+    <span class="chip" id="bc" hidden></span>
+   </div>
+   <p class="mu sm" style="margin-top:10px">Rango tranquilo: <b id="lblBpm">100 a 165</b></p>
+  </div>
+
+  <!-- Oxigenacion (SpO2) -->
+  <div class="card tile">
+   <div class="tile-top">
+    <span class="tile-title">Oxigenación</span>
+    <div class="tile-ic" style="background:color-mix(in srgb,var(--spo) 15%,transparent)">🫧</div>
+   </div>
+   <div>
+    <div class="big" style="color:var(--spo)"><span id="ov">--</span><small> %</small></div>
+    <div class="bar"><i id="ob" style="background:var(--spo)"></i></div>
+    <span class="chip" id="oc" hidden></span>
+   </div>
+   <p class="mu sm" style="margin-top:10px">Nivel saludable: <b id="lblSpo">94 a 100 %</b></p>
+  </div>
+
+  <!-- Temperatura -->
+  <div class="card tile">
+   <div class="tile-top">
+    <span class="tile-title">Temperatura del pie</span>
+    <div class="tile-ic" style="background:color-mix(in srgb,var(--tmp) 15%,transparent)">🌡️</div>
+   </div>
+   <div>
+    <div class="big" style="color:var(--tmp)"><span id="tv">--</span><small id="tUnit"> °C</small></div>
+    <div class="gg"><i id="mk"></i></div>
+    <span class="chip" id="tc" hidden></span>
+   </div>
+   <p class="mu sm" style="margin-top:10px">Confortable: <b id="lblTmp">34.5 a 37.8 °C</b></p>
+  </div>
+
+  <!-- Humedad -->
+  <div class="card tile">
+   <div class="tile-top">
+    <span class="tile-title">Comodidad y piel</span>
+    <div class="tile-ic" style="background:color-mix(in srgb,var(--hum) 15%,transparent)">💧</div>
+   </div>
+   <div class="ring-wrap">
+    <div class="ring" id="rg"><span id="hv">--</span></div>
+    <div>
+     <span class="chip" id="hc" hidden></span>
+     <p class="mu sm" style="margin-top:6px">Humedad dentro del calcetín</p>
+    </div>
+   </div>
+   <p class="mu sm" style="margin-top:6px">Ideal para su piel: <b>40 a 65 %</b></p>
+  </div>
+
+  <!-- Movimiento -->
+  <div class="card tile">
+   <div class="tile-top">
+    <span class="tile-title">Descanso y movimiento</span>
+    <div class="tile-ic" style="background:color-mix(in srgb,var(--mov) 15%,transparent)">🦶</div>
+   </div>
+   <div>
+    <div class="big" style="font-size:28px;color:var(--mov)" id="mvt">--</div>
+    <div class="bar"><i id="mb"></i></div>
+    <span class="chip" id="act" hidden></span>
+   </div>
+   <p class="mu sm" style="margin-top:10px" id="tl">Detecta si duerme quieto o patalea</p>
+  </div>
+ </div>
+</section>
+
+<!-- CONFIGURACION PROTEGIDA POR PIN -->
+<section class="v" id="v-cfg" hidden>
+ <div class="card">
+  <h2>Configuración del Calcetín <button id="lockCfgBtn" class="sm">🔒 Bloquear ajustes</button></h2>
+  <p class="mu sm">Personaliza los cuidados, límites de alarma y sonidos para tu bebé.</p>
+
+  <h3>1. Perfil del Bebé</h3>
+  <div class="cfg-row">
+   <div><b>Nombre de tu bebé</b><p class="mu sm">Se muestra en los mensajes y avisos.</p></div>
+   <div class="cfg-inputs"><input type="text" id="inName" placeholder="Ej. Nicomuel"></div>
+  </div>
+  <div>
+   <b class="sm">Etapa de crecimiento (ajusta los rangos automáticamente):</b>
+   <div class="presets">
+    <button class="preset" data-p="nb">👶 Recién nacido (0-3 m)</button>
+    <button class="preset" data-p="inf">🍼 Bebé (3-12 m)</button>
+    <button class="preset" data-p="tod">🧸 Niño pequeño (+1 año)</button>
+   </div>
+  </div>
+
+  <h3>2. Límites de Alarma</h3>
+  <div class="cfg-row">
+   <div><b>Alarma de latidos del corazón</b><p class="mu sm">Avísame si sale de este rango (latidos/min).</p></div>
+   <div class="cfg-inputs">
+    <input type="checkbox" class="sw" id="chkBpm">
+    <input type="number" id="inBmin" min="60" max="130">
+    <span>a</span>
+    <input type="number" id="inBmax" min="130" max="210">
+   </div>
+  </div>
+
+  <div class="cfg-row">
+   <div><b>Alarma de oxigenación mínima (%)</b><p class="mu sm">Sonará una alarma si el oxígeno baja de este nivel.</p></div>
+   <div class="cfg-inputs">
+    <input type="checkbox" class="sw" id="chkSpo">
+    <input type="number" id="inSmin" min="85" max="98">
+    <span>% mín.</span>
+   </div>
+  </div>
+
+  <div class="cfg-row">
+   <div><b>Alarma de temperatura (°C)</b><p class="mu sm">Avísame si su piecito está muy frío o caliente.</p></div>
+   <div class="cfg-inputs">
+    <input type="checkbox" class="sw" id="chkTmp">
+    <input type="number" id="inTmin" step="0.1" min="32" max="36">
+    <span>a</span>
+    <input type="number" id="inTmax" step="0.1" min="36.5" max="40">
+   </div>
+  </div>
+
+  <div class="cfg-row">
+   <div><b>Aviso si se sale el calcetín</b><p class="mu sm">Tiempo de espera antes de avisar que perdió contacto.</p></div>
+   <div class="cfg-inputs">
+    <input type="checkbox" class="sw" id="chkSock">
+    <select id="selSockSec">
+     <option value="3">3 seg</option>
+     <option value="5">5 seg</option>
+     <option value="10">10 seg</option>
+     <option value="15">15 seg</option>
+    </select>
+   </div>
+  </div>
+
+  <h3>3. Sonido y Preferencias</h3>
+  <div class="cfg-row">
+   <div><b>Tono y volumen de alarma</b><p class="mu sm">Elige una melodía suave o urgente y pruébala.</p></div>
+   <div class="cfg-inputs">
+    <select id="selTone">
+     <option value="soft">🎵 Melodía suave</option>
+     <option value="bell">🔔 Campana dulce</option>
+     <option value="urgent">🚨 Alarma rápida</option>
+    </select>
+    <select id="selVol">
+     <option value="0.08">Bajo</option>
+     <option value="0.20">Medio</option>
+     <option value="0.38">Alto</option>
+    </select>
+    <button id="testAl" class="sm">🔊 Probar</button>
+   </div>
+  </div>
+
+  <div class="cfg-row">
+   <div><b>Unidad de temperatura</b><p class="mu sm">Mostrar en grados Celsius (°C) o Fahrenheit (°F).</p></div>
+   <div class="cfg-inputs">
+    <select id="selUnit">
+     <option value="C">Celsius (°C)</option>
+     <option value="F">Fahrenheit (°F)</option>
+    </select>
+   </div>
+  </div>
+
+  <h3>4. Seguridad</h3>
+  <div class="cfg-row">
+   <div><b>Cambiar clave de Configuración</b><p class="mu sm">Clave actual de 4 dígitos para entrar a esta sección.</p></div>
+   <div class="cfg-inputs">
+    <button id="chgPin">🔑 Cambiar clave</button>
+    <button id="resetCfg" class="sm" style="background:var(--c2);box-shadow:none">Restaurar todo</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<!-- SIMULADOR -->
+<section class="v" id="v-sim" hidden>
+ <div class="card">
+  <h2>Probar cómo funciona la app</h2>
+  <p class="mu sm" style="margin-bottom:14px">Simula distintas situaciones para comprobar cómo se ven y suenan las alertas.</p>
+  <div class="grid" id="scn" style="margin-bottom:16px">
+   <button class="card sel" data-s="sleep" style="text-align:left;display:block"><div style="font-size:28px">😴</div><b>Durmiendo tranquilo</b><p class="mu sm">Latidos calmados, 98% oxígeno y sin movimiento.</p></button>
+   <button class="card" data-s="active" style="text-align:left;display:block"><div style="font-size:28px">🥳</div><b>Despierto y jugando</b><p class="mu sm">Pataleo activo y pulso un poco más rápido.</p></button>
+   <button class="card" data-s="fever" style="text-align:left;display:block"><div style="font-size:28px">🤒</div><b>Necesita atención</b><p class="mu sm">Activa alerta de temperatura alta y oxigenación baja.</p></button>
+   <button class="card" data-s="off" style="text-align:left;display:block"><div style="font-size:28px">🧦</div><b>Calcetín salido</b><p class="mu sm">Activa la alarma de pérdida de contacto.</p></button>
+  </div>
+  <button id="bd">⏹ Detener prueba</button>
+ </div>
+</section>
+</main>
+<div id="ts"></div>
+
+<script>
+const $=id=>document.getElementById(id),R=document.documentElement,ht=$('ht');
+const BLE_SRV='6e400001-b5a3-f393-e0a9-e50e24dcca9e',BLE_TX='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+const DEF_CFG={
+ name:'tu bebé',stage:'nb',
+ bpmAlert:true,bMin:100,bMax:165,
+ spoAlert:true,sMin:94,
+ tmpAlert:true,tMin:34.5,tMax:37.8,
+ sockAlert:true,sockSec:5,
+ sound:true,tone:'soft',vol:0.20,
+ unit:'C',pin:'6666'
+};
+let CFG={...DEF_CFG};
+try{Object.assign(CFG,JSON.parse(localStorage.getItem('sbs_cfg_v3')||'{}'))}catch{}
+const saveCfg=()=>{try{localStorage.setItem('sbs_cfg_v3',JSON.stringify(CFG))}catch{};syncCfgUI()};
+
+let movHist=[],last=0,S={},demo=null,bleDev=null,bleChar=null,bleBuf='',scen='sleep',pinBuf='',cfgUnlocked=false;
+let offSince=0,snoozeUntil=0,lastBeep=0,audioCtx=null;
+
+R.dataset.theme=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';
+const isLive=()=>last&&(Date.now()-last<3000);
+const toast=s=>{const t=$('ts');t.textContent=s;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,3800)};
+const chip=(el,txt,l)=>{el.hidden=!txt;el.textContent=txt;el.className='chip '+(l>=0?['ok','wa','ba'][l]:'')};
+const fmtT=c=>CFG.unit==='F'?(c*9/5+32).toFixed(1):c.toFixed(1);
+
+/* ---------- Mantener la pantalla encendida (Wake Lock) ---------- */
+let wl=null;
+async function keepAwake(){try{wl=await navigator.wakeLock.request('screen')}catch{}}
+function releaseAwake(){try{wl&&wl.release()}catch{}wl=null}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&bleDev)keepAwake()});
+
+/* ---------- Sintetizador de Alarmas ---------- */
+function playChime(urgent=true){
+ if(!CFG.sound)return;
+ try{
+  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime,vol=+CFG.vol||0.2;
+  let freqs=[523.25,659.25,783.99],step=0.18;
+  if(CFG.tone==='bell'){freqs=[880,1174.66];step=0.22}
+  else if(CFG.tone==='urgent'||urgent){freqs=[659.25,987.77,659.25,987.77];step=0.15}
+
+  freqs.forEach((f,i)=>{
+   const osc=audioCtx.createOscillator(),g=audioCtx.createGain();
+   osc.type=CFG.tone==='urgent'?'triangle':'sine';
+   osc.frequency.setValueAtTime(f,now+i*step);
+   g.gain.setValueAtTime(0.001,now+i*step);
+   g.gain.exponentialRampToValueAtTime(vol,now+i*step+0.025);
+   g.gain.exponentialRampToValueAtTime(0.001,now+i*step+step-0.01);
+   osc.connect(g);g.connect(audioCtx.destination);
+   osc.start(now+i*step);osc.stop(now+i*step+step);
+  });
+  if(navigator.vibrate)navigator.vibrate(urgent?[200,100,200]:[140]);
+ }catch{}
+}
+
+/* ---------- Modal PIN (6666) para entrar a Configuracion ---------- */
+const dots=$('dots');dots.innerHTML='<i></i>'.repeat(4);
+$('pad').innerHTML=['1','2','3','4','5','6','7','8','9','⌫','0'].map(k=>`<button data-k="${k}">${k}</button>`).join('');
+const paint=()=>[...dots.children].forEach((d,i)=>d.classList.toggle('f',i<pinBuf.length));
+
+function openPinModal(){pinBuf='';paint();$('perr').textContent='';$('pinModal').hidden=false}
+function closePinModal(){$('pinModal').hidden=true;pinBuf=''}
+function key(k){
+ pinBuf=k=='⌫'?pinBuf.slice(0,-1):(pinBuf+k).slice(0,4);paint();$('perr').textContent='';
+ if(pinBuf.length==4)setTimeout(()=>{
+  if(pinBuf==CFG.pin){cfgUnlocked=true;closePinModal();showTab('cfg')}
+  else{$('perr').textContent='Clave incorrecta';$('lkc').classList.remove('shake');void $('lkc').offsetWidth;$('lkc').classList.add('shake')}
+  pinBuf='';paint();
+ },140);
+}
+$('pad').onclick=e=>{const b=e.target.closest('button');b&&key(b.dataset.k)};
+$('cancelPin').onclick=closePinModal;
+addEventListener('keydown',e=>{
+ if($('pinModal').hidden)return;
+ if(/^\d$/.test(e.key))key(e.key);
+ else if(e.key=='Backspace')key('⌫');
+ else if(e.key=='Escape')closePinModal();
+});
+
+/* ---------- Navegación ---------- */
+function showTab(t){
+ document.querySelectorAll('.v').forEach(v=>v.hidden=v.id!='v-'+t);
+ document.querySelectorAll('.t').forEach(b=>b.classList.toggle('on',b.dataset.t==t));
+}
+$('tabs').onclick=e=>{
+ const b=e.target.closest('.t');if(!b)return;
+ const t=b.dataset.t;
+ if(t==='cfg'&&!cfgUnlocked){openPinModal();return}
+ showTab(t);
+};
+$('lockCfgBtn').onclick=()=>{cfgUnlocked=false;showTab('home');toast('Configuración bloqueada')};
+$('th').onclick=()=>{R.dataset.theme=R.dataset.theme=='dark'?'light':'dark';$('th').textContent=R.dataset.theme=='dark'?'☀️':'🌙'};
+
+/* ---------- Sincronización de Configuraciones ---------- */
+function syncCfgUI(){
+ $('inName').value=CFG.name==='tu bebé'?'':CFG.name;
+ $('chkBpm').checked=CFG.bpmAlert;
+ $('inBmin').value=CFG.bMin;$('inBmax').value=CFG.bMax;
+ $('chkSpo').checked=CFG.spoAlert;
+ $('inSmin').value=CFG.sMin;
+ $('chkTmp').checked=CFG.tmpAlert;
+ $('inTmin').value=CFG.tMin;$('inTmax').value=CFG.tMax;
+ $('chkSock').checked=CFG.sockAlert;
+ $('selSockSec').value=String(CFG.sockSec);
+ $('selTone').value=CFG.tone;
+ $('selVol').value=String(CFG.vol);
+ $('selUnit').value=CFG.unit;
+
+ document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===CFG.stage));
+ $('lblBpm').textContent=`${CFG.bMin} a ${CFG.bMax}`;
+ $('lblSpo').textContent=`${CFG.sMin} a 100 %`;
+ $('tUnit').textContent=` °${CFG.unit}`;
+ $('lblTmp').textContent=`${fmtT(CFG.tMin)} a ${fmtT(CFG.tMax)} °${CFG.unit}`;
+ $('bal').textContent=CFG.sound?'🔔 Sonido ON':'🔕 Silenciado';
+ $('bal').classList.toggle('muted',!CFG.sound);
+}
+syncCfgUI();
+
+const PRESETS={
+ nb:{stage:'nb',bMin:100,bMax:165,sMin:94,tMin:34.5,tMax:37.8},
+ inf:{stage:'inf',bMin:95,bMax:155,sMin:94,tMin:34.5,tMax:37.8},
+ tod:{stage:'tod',bMin:85,bMax:140,sMin:95,tMin:34.5,tMax:37.8}
+};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+ Object.assign(CFG,PRESETS[b.dataset.p]);saveCfg();toast('Rangos ajustados a la etapa seleccionada');
+});
+
+$('inName').oninput=e=>{CFG.name=e.target.value.trim()||'tu bebé';saveCfg()};
+$('chkBpm').onchange=e=>{CFG.bpmAlert=e.target.checked;saveCfg()};
+$('inBmin').onchange=e=>{CFG.bMin=+e.target.value||100;CFG.stage='';saveCfg()};
+$('inBmax').onchange=e=>{CFG.bMax=+e.target.value||165;CFG.stage='';saveCfg()};
+$('chkSpo').onchange=e=>{CFG.spoAlert=e.target.checked;saveCfg()};
+$('inSmin').onchange=e=>{CFG.sMin=+e.target.value||94;CFG.stage='';saveCfg()};
+$('chkTmp').onchange=e=>{CFG.tmpAlert=e.target.checked;saveCfg()};
+$('inTmin').onchange=e=>{CFG.tMin=+e.target.value||34.5;CFG.stage='';saveCfg()};
+$('inTmax').onchange=e=>{CFG.tMax=+e.target.value||37.8;CFG.stage='';saveCfg()};
+$('chkSock').onchange=e=>{CFG.sockAlert=e.target.checked;saveCfg()};
+$('selSockSec').onchange=e=>{CFG.sockSec=+e.target.value||5;saveCfg()};
+$('selTone').onchange=e=>{CFG.tone=e.target.value;saveCfg();playChime(false)};
+$('selVol').onchange=e=>{CFG.vol=+e.target.value||0.2;saveCfg();playChime(false)};
+$('selUnit').onchange=e=>{CFG.unit=e.target.value;saveCfg()};
+$('bal').onclick=()=>{CFG.sound=!CFG.sound;saveCfg();if(CFG.sound)playChime(false)};
+$('testAl').onclick=()=>{playChime(true);toast('Probando sonido de alarma')};
+$('ackBtn').onclick=()=>{snoozeUntil=Date.now()+120000;$('alarmBox').hidden=true;toast('Alarma silenciada por 2 minutos')};
+
+$('chgPin').onclick=()=>{
+ const p=prompt('Escribe la nueva clave de 4 números:');
+ if(p&&/^\d{4}$/.test(p)){CFG.pin=p;saveCfg();toast('Nueva clave guardada')}
+ else if(p!==null)toast('La clave debe tener exactamente 4 números');
+};
+$('resetCfg').onclick=()=>{
+ if(confirm('¿Restaurar toda la configuración a los valores iniciales?')){
+  CFG={...DEF_CFG};saveCfg();toast('Configuración restaurada');
+ }
+};
+
+$('scn').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(bleDev)return toast('Desconecta el calcetín para usar el modo de prueba.');
+ scen=b.dataset.s;[...$('scn').children].forEach(k=>k.classList.toggle('sel',k==b));if(!demo)startDemo()};
+$('bd').onclick=()=>demo?stopDemo():bleDev?toast('Desconecta el calcetín para usar el modo de prueba.'):startDemo();
+$('bb').onclick=()=>bleDev?desconectarBLE():conectarBLE();
+
+/* ---------- Recepción de Datos ---------- */
+function onFrame(f){
+ last=Date.now();f.ct=+f.ct;S=f;
+ if(!f.ct){if(!offSince)offSince=last}else offSince=0;
+ movHist.push({t:last,m:f.m||0});
+ if(movHist.length>40)movHist.shift();
+}
+function procesarLinea(l){
+ if(l[0]!='{')return;
+ try{
+  const d=JSON.parse(l);
+  if('bpm' in d || 'spo2' in d || 't' in d || 'ct' in d){
+   onFrame({
+    bpm:d.bpm||0,spo2:d.spo2||0,ct:d.ct??1,t:d.t??null,h:d.h??null,
+    x:d.x??0,z:d.z??1,m:d.m??0
+   });
+  }
+ }catch{}
+}
+
+/* ---------- Actualización Visual y Alarmas ---------- */
+function ui(){
+ const live=isLive(),f=live?S:{},now=Date.now(),T=f.t,H=f.h,nm=CFG.name;
+ $('nmv').textContent=nm;
+ $('sn').textContent=!live?'Desconectado':bleDev?'Conectado por Bluetooth':'Modo de prueba';
+ $('sn').className='chip '+(!live?'':'ok');
+
+ // 1. Corazon
+ const bpm=f.ct&&f.bpm>0?f.bpm:0;
+ const bl=!bpm?-1:(bpm<CFG.bMin||bpm>CFG.bMax)?2:(bpm<CFG.bMin+6||bpm>CFG.bMax-8)?1:0;
+ $('bv').textContent=bpm?Math.round(bpm):'--';
+ ht.style.animation=bpm?'bt '+(60/bpm)+'s infinite':'none';
+ chip($('bc'),bl<0?(live&&f.ct?'Midiendo…':''):bl==0?'Ritmo tranquilo':bpm>CFG.bMax?'Latidos rápidos':'Latidos lentos',bl<0?-1:bl);
+
+ // 2. Oxigenacion (SpO2)
+ const spo=f.ct&&f.spo2>0?Math.round(f.spo2):0;
+ const sl=!spo?-1:(spo<CFG.sMin)?2:(spo<CFG.sMin+2)?1:0;
+ $('ov').textContent=spo?spo:'--';
+ $('ob').style.width=spo?Math.max(0,Math.min(100,(spo-85)/15*100))+'%':'0';
+ $('ob').style.background=sl===2?'var(--ba)':sl===1?'var(--wa)':'var(--spo)';
+ chip($('oc'),sl<0?(live&&f.ct?'Midiendo…':''):sl==0?'Oxigenación óptima':sl==1?'Un poco baja':'Oxigenación baja',sl<0?-1:sl);
+
+ // 3. Temperatura
+ const tl=T==null?-1:(T<CFG.tMin||T>CFG.tMax)?2:(T<CFG.tMin+0.4||T>CFG.tMax-0.3)?1:0;
+ const hi=T>CFG.tMax;
+ $('tv').textContent=T!=null?fmtT(T):'--';
+ $('mk').style.left=Math.max(0,Math.min(100,((T??33)-33)/6*100))+'%';
+ chip($('tc'),tl<0?'':tl==0?'Temperatura ideal':hi?'Piecito caliente':'Piecito frío',tl);
+
+ // 4. Humedad
+ const hl=H==null?-1:(H<40||H>65)?1:0;
+ $('rg').style.setProperty('--p',H??0);
+ $('hv').textContent=H!=null?Math.round(H)+'%':'--';
+ chip($('hc'),hl<0?'':hl==0?'Confortable':H<40?'Un poco seco':'Algo húmedo',hl);
+
+ // 5. Movimiento
+ const M=movHist.filter(p=>p.t>now-4000).map(p=>p.m),a=M.length?M.reduce((p,q)=>p+q)/M.length:0,lvl=a<.025?0:a<.13?1:2;
+ const mt=['Durmiendo quieto','Se mueve suave','Muy activo'][lvl];
+ $('mvt').textContent=live?mt:'--';
+ $('mb').style.width=live?Math.min(100,a/.3*100)+'%':'0';
+ chip($('act'),live?(lvl==0?'Descansando':lvl==1?'Movimiento leve':'Pataleando'):'',live?(lvl==2?1:0):-1);
+ const roll=live?Math.atan2(f.x,f.z)*180/Math.PI:0;
+ $('tl').textContent=!live?'Detecta si duerme quieto o patalea':Math.abs(roll)<14?'Piecito en posición cómoda':roll>0?'Piecito inclinado a la derecha':'Piecito inclinado a la izquierda';
+
+ // 6. Alarmas
+ let alertObj=null;
+ if(live){
+  if(CFG.sockAlert&&!f.ct&&offSince&&(now-offSince>CFG.sockSec*1000)){
+   alertObj={urgent:false,ic:'🧦',ti:'El calcetín se movió o se salió',ms:`No sentimos la piel de ${nm}. Acomoda el calcetín en su piecito.`};
+  }else if(CFG.spoAlert&&spo&&(spo<CFG.sMin)){
+   alertObj={urgent:true,ic:'🫧',ti:'Oxigenación baja detectada',ms:`El oxígeno de ${nm} está en ${spo} %. Revisa su postura y respiración.`};
+  }else if(CFG.bpmAlert&&bpm&&(bpm<CFG.bMin||bpm>CFG.bMax)){
+   alertObj={urgent:true,ic:'💓',ti:bpm>CFG.bMax?'Corazón muy acelerado':'Latidos muy bajos',ms:`${nm} tiene ${Math.round(bpm)} latidos por minuto. Acércate a revisarlo.`};
+  }else if(CFG.tmpAlert&&T!=null&&(T<CFG.tMin||T>CFG.tMax)){
+   alertObj={urgent:true,ic:'🌡️',ti:T>CFG.tMax?'Temperatura alta detectada':'Temperatura baja detectada',ms:`El piecito de ${nm} marca ${fmtT(T)} °${CFG.unit}.`};
+  }
+ }
+
+ const box=$('alarmBox');
+ if(alertObj){
+  box.hidden=false;
+  box.className='alarm-box'+(alertObj.urgent?'':' warn');
+  $('alarmIc').textContent=alertObj.ic;
+  $('alarmTi').textContent=alertObj.ti;
+  $('alarmMs').textContent=alertObj.ms;
+  if(now>snoozeUntil&&(now-lastBeep>(alertObj.urgent?3500:7000))){
+   lastBeep=now;
+   playChime(alertObj.urgent);
+  }
+ }else{
+  box.hidden=true;
+ }
+
+ // 7. Tarjeta Principal (Hero)
+ let lv=-1,ti,ms,em;
+ if(!live){ti='Esperando al calcetín…';ms='Pulsa Bluetooth arriba para conectarte con '+nm+'.';em='📡'}
+ else if(!f.ct){lv=1;ti='Acomoda el calcetín';ms='El sensor no está tocando la piel de '+nm+'.';em='🧦'}
+ else if(!bpm){lv=0;ti='Estabilizando lectura…';ms='Mantén su piecito quieto unos segundos.';em='⏳'}
+ else{
+  lv=Math.max(bl,sl,tl,0);
+  if(lv===0){
+   ti=lvl===0?`${nm} duerme tranquilo`:`${nm} está bien y activo`;
+   ms='Su corazón, oxígeno y temperatura están en rangos saludables.';
+   em=lvl===0?'😴':'😊';
+  }else if(lv===1){
+   ti='Échale un vistazo a '+nm;
+   ms='Uno de sus valores está ligeramente fuera de lo habitual.';
+   em='👀';
+  }else{
+   ti='Atención con '+nm;
+   ms=alertObj?alertObj.ms:'Revisa cómo se encuentra tu bebé.';
+   em='🚨';
+  }
+ }
+ $('se').textContent=em;$('stt').textContent=ti;$('stm').textContent=ms;
+ $('hero').style.setProperty('--lv',['var(--ok)','var(--wa)','var(--ba)'][lv]||'var(--mu)');
+ $('sub').textContent=bleDev?'Conectado inalámbricamente por Bluetooth':demo?'Simulación activa (modo de prueba)':'Listo para conectar';
+}
+
+setInterval(ui,200);
+
+/* ---------- Simulador ---------- */
+const SC={
+ sleep:{b:118,o:98,t:36.2,h:52,m:.01},
+ active:{b:146,o:97,t:36.8,h:57,m:.19},
+ fever:{b:176,o:91,t:38.2,h:66,m:.04},
+ off:{b:0,o:0,t:24,h:44,m:.004}
+};
+let D={b:118,o:98,t:36.2,h:52,m:.01};
+function stopDemo(){clearInterval(demo);demo=null;$('bd').textContent='▶ Iniciar prueba'}
+function startDemo(){
+ stopDemo();$('bd').textContent='⏹ Detener prueba';
+ demo=setInterval(()=>{
+  const T=SC[scen],t=Date.now()/1000,ct=scen!='off';
+  for(const k in D)D[k]+=(T[k]-D[k])*.14;
+  const m=D.m*(.5+Math.random());
+  onFrame({bpm:ct?D.b+Math.sin(t/2):0,spo2:ct?D.o:0,ct,t:D.t+.03*Math.sin(t),h:D.h+Math.sin(t/9),x:.1*Math.sin(t/5),z:.98,m});
+ },250);
+}
+
+/* ---------- Bluetooth (Web Bluetooth BLE) ---------- */
+function onBLEData(e){
+ bleBuf+=new TextDecoder().decode(e.target.value);
+ let i;
+ while((i=bleBuf.indexOf('\n'))>=0){
+  const l=bleBuf.slice(0,i).trim();bleBuf=bleBuf.slice(i+1);
+  procesarLinea(l);
+ }
+}
+function onBLEDisconnect(){
+ bleDev=null;bleChar=null;bleBuf='';
+ releaseAwake();
+ $('bb').textContent='📶 Bluetooth';$('bb').classList.remove('on');
+ toast('Calcetín desconectado.');
+}
+function desconectarBLE(){
+ if(bleDev&&bleDev.gatt.connected)bleDev.gatt.disconnect();
+ onBLEDisconnect();
+}
+async function conectarBLE(){
+ if(!navigator.bluetooth)return toast('Abre esta página en Chrome o Edge para conectar por Bluetooth.');
+ try{
+  bleDev=await navigator.bluetooth.requestDevice({
+   filters:[{name:'Q-RUBIN'},{services:[BLE_SRV]}],
+   optionalServices:[BLE_SRV]
+  });
+  bleDev.addEventListener('gattserverdisconnected',onBLEDisconnect);
+  const srv=await bleDev.gatt.connect();
+  const service=await srv.getPrimaryService(BLE_SRV);
+  bleChar=await service.getCharacteristic(BLE_TX);
+  await bleChar.startNotifications();
+  bleChar.addEventListener('characteristicvaluechanged',onBLEData);
+  bleBuf='';offSince=0;stopDemo();movHist=[];last=0;
+  $('bb').textContent='📶 Conectado';$('bb').classList.add('on');
+  toast('¡Calcetín conectado por Bluetooth!');
+  keepAwake();
+ }catch(e){
+  bleDev=null;bleChar=null;
+  if(e.name!='NotFoundError')toast('No se pudo conectar: '+e.message);
+ }
+}
+
+/* ---------- Service Worker (PWA) ---------- */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+
+startDemo();
+</script></body></html>
